@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "macros.html" import game_card_image %}
+{% block title %}GameVault — Discover Your Next Favorite Game{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <h1 class="hero-title animate-in">
+            Discover Your Next<br>
+            <span class="gradient-text">Favorite Game</span>
+        </h1>
+        <p class="hero-subtitle animate-in delay-1">
+            Get personalized recommendations based on your taste. Rate games, explore new genres, and find hidden gems.
+        </p>
+        <div class="hero-actions animate-in delay-2">
+            <a href="{{ url_for('browse') }}" class="btn btn-primary btn-lg">
+                <span>Browse Games</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            {% if not current_user %}
+                <a href="{{ url_for('signup') }}" class="btn btn-glass btn-lg">Get Started Free</a>
+            {% else %}
+                <a href="{{ url_for('recommendations_page') }}" class="btn btn-glass btn-lg">✨ My Recommendations</a>
+            {% endif %}
+        </div>
+        <div class="hero-stats animate-in delay-3">
+            <div class="stat"><span class="stat-number">50+</span><span class="stat-label">Games</span></div>
+            <div class="stat"><span class="stat-number">15</span><span class="stat-label">Genres</span></div>
+            <div class="stat"><span class="stat-number">AI</span><span class="stat-label">Powered</span></div>
+        </div>
+    </div>
+    <div class="hero-glow"></div>
+</section>
+
+<!-- Featured Games -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">🔥 Top Rated</h2>
+            <a href="{{ url_for('browse', sort='rating') }}" class="section-link">View All →</a>
+        </div>
+        <div class="game-grid">
+            {% for game in featured %}
+            <a href="{{ url_for('game_detail', game_id=game.id) }}" class="game-card" data-aos="fade-up">
+                {{ game_card_image(game) }}
+                <div class="game-card-info">
+                    <h3 class="game-card-title">{{ game.title }}</h3>
+                    <p class="game-card-meta">{{ game.developer }} · {{ game.release_year }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Genre Quick Access -->
+<section class="section section-dark">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">🎯 Explore by Genre</h2>
+        </div>
+        <div class="genre-grid">
+            {% set genre_icons = {'action': '⚔️', 'rpg': '🧙', 'strategy': '♟️', 'horror': '👻', 'puzzle': '🧩', 'simulation': '🏗️', 'adventure': '🗺️', 'sports': '⚽', 'racing': '🏎️', 'shooter': '🔫', 'platformer': '🍄', 'indie': '💎', 'open-world': '🌍', 'survival': '🏕️', 'fighting': '🥊'} %}
+            {% for genre in genres %}
+            <a href="{{ url_for('browse', genre=genre.slug) }}" class="genre-chip">
+                <span class="genre-icon">{{ genre_icons.get(genre.slug, '🎮') }}</span>
+                <span>{{ genre.name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Latest Games -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">🆕 Latest Releases</h2>
+            <a href="{{ url_for('browse', sort='year') }}" class="section-link">View All →</a>
+        </div>
+        <div class="game-grid">
+            {% for game in latest %}
+            <a href="{{ url_for('game_detail', game_id=game.id) }}" class="game-card" data-aos="fade-up">
+                {{ game_card_image(game) }}
+                <div class="game-card-info">
+                    <h3 class="game-card-title">{{ game.title }}</h3>
+                    <p class="game-card-meta">{{ game.developer }} · {{ game.release_year }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+{% if not current_user %}
+<section class="section cta-section">
+    <div class="container">
+        <div class="cta-card">
+            <h2 class="cta-title">Ready to find your next obsession?</h2>
+            <p class="cta-subtitle">Create a free account, rate your favorite games, and let our AI find your perfect match.</p>
+            <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Create Free Account</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

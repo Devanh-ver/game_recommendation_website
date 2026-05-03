@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "macros.html" import game_card_image %}
+{% block title %}Recommendations — GameVault{% endblock %}
+
+{% block content %}
+<section class="section recommendations-page">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="page-title">✨ Recommended For You</h1>
+                <p class="page-subtitle">Based on your ratings and preferences</p>
+            </div>
+        </div>
+
+        {% if recommendations %}
+        <div class="game-grid game-grid-browse">
+            {% for game in recommendations %}
+            <a href="{{ url_for('game_detail', game_id=game.id) }}" class="game-card rec-card">
+                <div class="game-card-image">
+                    <img src="{{ game.image_url }}" alt="{{ game.title }}" class="game-card-img" loading="lazy">
+                    <div class="game-card-overlay">
+                        <span class="game-card-play">View Details</span>
+                    </div>
+                    {% if game.rating_avg %}
+                    <div class="game-card-badge">⭐ {{ "%.1f"|format(game.rating_avg) }}</div>
+                    {% endif %}
+                </div>
+                <div class="game-card-info">
+                    <h3 class="game-card-title">{{ game.title }}</h3>
+                    <p class="game-card-meta">{{ game.developer }} · {{ game.release_year }}</p>
+                    {% if game.rec_reason %}
+                    <p class="rec-reason">{{ game.rec_reason }}</p>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">⭐</span>
+            <h3>Rate more games to unlock recommendations</h3>
+            <p>Rate at least 2 games so we can understand your taste.</p>
+            <a href="{{ url_for('browse') }}" class="btn btn-primary">Browse & Rate Games</a>
+        </div>
+        {% endif %}
+
+        {% if user_ratings %}
+        <div class="section-header" style="margin-top:3rem;">
+            <h2 class="section-title">📊 Your Ratings</h2>
+        </div>
+        <div class="ratings-list">
+            {% for r in user_ratings %}
+            <a href="{{ url_for('game_detail', game_id=r.game_id) }}" class="rating-item">
+                <span class="rating-game-title">{{ r.title }}</span>
+                <span class="rating-stars-small">
+                    {% for i in range(5) %}
+                    <span class="{{ 'filled' if i < r.score }}">★</span>
+                    {% endfor %}
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

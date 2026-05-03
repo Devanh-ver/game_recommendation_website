@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "macros.html" import game_card_image %}
+{% block title %}Browse Games — GameVault{% endblock %}
+
+{% block content %}
+<section class="browse-page">
+    <div class="container">
+        <div class="browse-header">
+            <h1 class="page-title">Browse Games</h1>
+            <p class="page-subtitle">{{ total }} games found</p>
+        </div>
+
+        <div class="browse-filters">
+            <form method="get" action="{{ url_for('browse') }}" class="filter-form" id="filter-form">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Genre</label>
+                        <select name="genre" onchange="this.form.submit()">
+                            <option value="">All Genres</option>
+                            {% for g in genres %}
+                            <option value="{{ g.slug }}" {{ 'selected' if current_genre == g.slug }}>{{ g.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Platform</label>
+                        <select name="platform" onchange="this.form.submit()">
+                            <option value="">All Platforms</option>
+                            {% for p in platforms %}
+                            <option value="{{ p }}" {{ 'selected' if current_platform == p }}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Sort By</label>
+                        <select name="sort" onchange="this.form.submit()">
+                            <option value="rating" {{ 'selected' if current_sort == 'rating' }}>Top Rated</option>
+                            <option value="popular" {{ 'selected' if current_sort == 'popular' }}>Most Popular</option>
+                            <option value="year" {{ 'selected' if current_sort == 'year' }}>Newest First</option>
+                            <option value="title" {{ 'selected' if current_sort == 'title' }}>A-Z</option>
+                        </select>
+                    </div>
+                    <div class="filter-group filter-search">
+                        <label>Search</label>
+                        <input type="text" name="search" value="{{ current_search }}" placeholder="Search games...">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Apply</button>
+                    {% if current_genre or current_platform or current_search %}
+                    <a href="{{ url_for('browse') }}" class="btn btn-glass">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="game-grid game-grid-browse">
+            {% for game in games %}
+            <a href="{{ url_for('game_detail', game_id=game.id) }}" class="game-card">
+                {{ game_card_image(game) }}
+                <div class="game-card-info">
+                    <h3 class="game-card-title">{{ game.title }}</h3>
+                    <p class="game-card-meta">{{ game.developer }} · {{ game.release_year }}</p>
+                    <p class="game-card-platform">{{ game.platform }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if total == 0 %}
+        <div class="empty-state">
+            <span class="empty-icon">🔍</span>
+            <h3>No games found</h3>
+            <p>Try adjusting your filters or search terms.</p>
+            <a href="{{ url_for('browse') }}" class="btn btn-primary">Clear Filters</a>
+        </div>
+        {% endif %}
+
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="{{ url_for('browse', genre=current_genre, platform=current_platform, search=current_search, sort=current_sort, page=page-1) }}" class="page-btn">← Prev</a>
+            {% endif %}
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                <span class="page-btn page-btn-active">{{ p }}</span>
+                {% elif p <= 3 or p >= total_pages - 2 or (p >= page - 1 and p <= page + 1) %}
+                <a href="{{ url_for('browse', genre=current_genre, platform=current_platform, search=current_search, sort=current_sort, page=p) }}" class="page-btn">{{ p }}</a>
+                {% elif p == 4 or p == total_pages - 3 %}
+                <span class="page-dots">...</span>
+                {% endif %}
+            {% endfor %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('browse', genre=current_genre, platform=current_platform, search=current_search, sort=current_sort, page=page+1) }}" class="page-btn">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

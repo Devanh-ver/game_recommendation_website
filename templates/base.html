@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover your next favorite game with personalized recommendations powered by smart algorithms.">
+    <title>{% block title %}GameVault — Discover Your Next Favorite Game{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-logo">
+                <span class="logo-icon">🎮</span>
+                <span class="logo-text">Game<span class="logo-accent">Vault</span></span>
+            </a>
+
+            <div class="nav-search" id="nav-search">
+                <input type="text" id="search-input" placeholder="Search games..." autocomplete="off">
+                <div class="search-results" id="search-results"></div>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('browse') }}" class="nav-link">Browse</a>
+                {% if current_user %}
+                    <a href="{{ url_for('recommendations_page') }}" class="nav-link nav-link-glow">✨ For You</a>
+                    <div class="nav-user">
+                        <span class="nav-avatar">{{ current_user.username[0]|upper }}</span>
+                        <span class="nav-username">{{ current_user.username }}</span>
+                        <a href="{{ url_for('logout') }}" class="nav-link nav-link-subtle">Logout</a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('signup') }}" class="btn btn-primary btn-sm">Sign Up</a>
+                {% endif %}
+            </div>
+
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}" onclick="this.remove()">
+                        <span>{{ message }}</span>
+                        <button class="flash-close">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="logo-icon">🎮</span>
+                    <span class="logo-text">Game<span class="logo-accent">Vault</span></span>
+                    <p class="footer-desc">Discover your next favorite game with smart, personalized recommendations.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <a href="{{ url_for('browse') }}">Browse Games</a>
+                    <a href="{{ url_for('browse', sort='popular') }}">Popular</a>
+                    <a href="{{ url_for('browse', sort='year') }}">New Releases</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Genres</h4>
+                    <a href="{{ url_for('browse', genre='action') }}">Action</a>
+                    <a href="{{ url_for('browse', genre='rpg') }}">RPG</a>
+                    <a href="{{ url_for('browse', genre='strategy') }}">Strategy</a>
+                    <a href="{{ url_for('browse', genre='indie') }}">Indie</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 GameVault. Built with 💜</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

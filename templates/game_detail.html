@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "macros.html" import game_card_image %}
+{% block title %}{{ game.title }} — GameVault{% endblock %}
+
+{% block content %}
+<section class="game-detail-page">
+    <div class="game-detail-hero" style="background: linear-gradient(135deg, hsl({{ (game.id * 47) % 360 }}, 70%, 15%), hsl({{ (game.id * 83) % 360 }}, 80%, 10%));">
+        <div class="container">
+            <div class="game-detail-grid">
+                <div class="game-detail-image">
+                    <img src="{{ game.image_url }}" alt="{{ game.title }}" class="game-detail-img" loading="lazy">
+                </div>
+                <div class="game-detail-info">
+                    <h1 class="game-detail-title">{{ game.title }}</h1>
+                    <div class="game-detail-meta">
+                        <span>{{ game.developer }}</span>
+                        <span class="meta-dot">·</span>
+                        <span>{{ game.release_year }}</span>
+                        <span class="meta-dot">·</span>
+                        <span>{{ game.platform }}</span>
+                    </div>
+                    <div class="game-detail-genres">
+                        {% for genre in genres %}
+                        <a href="{{ url_for('browse', genre=genre.slug) }}" class="genre-tag">{{ genre.name }}</a>
+                        {% endfor %}
+                    </div>
+                    <p class="game-detail-desc">{{ game.description }}</p>
+
+                    <div class="game-detail-rating-section">
+                        <div class="rating-display">
+                            <span class="rating-big">{{ "%.1f"|format(game.rating_avg) if game.rating_avg else "N/A" }}</span>
+                            <div class="rating-stars-display">
+                                {% for i in range(5) %}
+                                <span class="star-display {{ 'filled' if game.rating_avg and i < game.rating_avg|round }}">★</span>
+                                {% endfor %}
+                            </div>
+                            <span class="rating-count">{{ game.rating_count }} ratings</span>
+                        </div>
+
+                        {% if current_user %}
+                        <div class="user-rating" id="user-rating">
+                            <p class="user-rating-label">Your Rating:</p>
+                            <div class="star-rating" data-game-id="{{ game.id }}">
+                                {% for i in range(1, 6) %}
+                                <button class="star-btn {{ 'active' if user_rating and i <= user_rating }}" data-value="{{ i }}" aria-label="Rate {{ i }} stars">★</button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-glass">Login to Rate</a>
+                        {% endif %}
+                    </div>
+
+                    <div class="game-detail-tags">
+                        {% for tag in tags %}
+                        <span class="detail-tag">{{ tag.tag }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="game-detail-extra">
+                        {% if game.publisher %}
+                        <div class="extra-item">
+                            <span class="extra-label">Publisher</span>
+                            <span class="extra-value">{{ game.publisher }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if similar %}
+    <div class="container">
+        <div class="section-header" style="margin-top:3rem;">
+            <h2 class="section-title">Similar Games</h2>
+        </div>
+        <div class="game-grid">
+            {% for g in similar %}
+            <a href="{{ url_for('game_detail', game_id=g.id) }}" class="game-card">
+                {{ game_card_image(g) }}
+                <div class="game-card-info">
+                    <h3 class="game-card-title">{{ g.title }}</h3>
+                    <p class="game-card-meta">{{ g.developer }} · {{ g.release_year }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
